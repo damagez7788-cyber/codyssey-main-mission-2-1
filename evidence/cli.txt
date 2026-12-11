@@ -1,0 +1,50 @@
+$ python -m budget_app add
+날짜 YYYY-MM-DD: 타입 income/expense: 카테고리: food, transport, rent, salary, etc
+카테고리: 금액(양수 정수): 메모(선택): 태그(쉼표 구분, 선택): 저장 성공 id=b50ee854656440c28472d1f01177b59d
+exit=0
+
+$ python -m budget_app add
+날짜 YYYY-MM-DD: 타입 income/expense: 카테고리: food, transport, rent, salary, etc
+카테고리: 금액(양수 정수): 메모(선택): 태그(쉼표 구분, 선택): 저장 성공 id=fef4be48cbbe4ce389659568cca91fc4
+exit=0
+
+$ python -m budget_app list -limit 10
+2026-12-11 | expense | food | 1,200원 | 점심 | 태그: 생활,학습 | id=b50ee854656440c28472d1f01177b59d
+2026-12-10 | income  | salary | 5,000원 | 수입 | 태그:  | id=fef4be48cbbe4ce389659568cca91fc4
+exit=0
+
+$ python -m budget_app budget set --month 2026-12 --amount 1000
+예산 저장 성공
+exit=0
+
+$ python -m budget_app summary --month 2026-12
+2026-12: 2건
+총수입 5,000원 / 총지출 1,200원 / 잔액 3,800원
+food: 1,200원
+예산 1,000원 / 사용률 120.0% / 경고: 예산 초과
+exit=0
+
+$ python -m budget_app search -from 2026-12-01 -to 2026-12-31 -tag 학습
+2026-12-11 | expense | food | 1,200원 | 점심 | 태그: 생활,학습 | id=b50ee854656440c28472d1f01177b59d
+exit=0
+
+$ python -m budget_app update --id b50ee854656440c28472d1f01177b59d --amount 1300
+수정 성공 id=b50ee854656440c28472d1f01177b59d
+exit=0
+
+$ python -m budget_app export --out C:\Users\damag\AppData\Local\Temp\tmpixy36ei0\export.csv --month 2026-12
+2건 내보내기 성공: C:\Users\damag\AppData\Local\Temp\tmpixy36ei0\export.csv
+exit=0
+
+$ python -m budget_app delete --id b50ee854656440c28472d1f01177b59d
+삭제 성공 id=b50ee854656440c28472d1f01177b59d
+exit=0
+
+$ python -m budget_app list
+2026-12-10 | income  | salary | 5,000원 | 수입 | 태그:  | id=fef4be48cbbe4ce389659568cca91fc4
+exit=0
+
+$ python -m budget_app delete --id missing
+오류: 없는 거래 id입니다.
+힌트: -help로 형식을 보고 저장 경로·권한·입력 파일을 확인해주세요.
+exit=1

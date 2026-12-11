@@ -1,0 +1,15 @@
+test_corrupt_schema_reports_without_traceback (test_budget.LedgerTests.test_corrupt_schema_reports_without_traceback) ... ok
+test_help_all_commands (test_budget.LedgerTests.test_help_all_commands) ... ok
+test_import_export_and_no_partial_import (test_budget.LedgerTests.test_import_export_and_no_partial_import) ... ok
+test_interactive_retry_and_error_exit (test_budget.LedgerTests.test_interactive_retry_and_error_exit) ... ok
+test_search_budget_and_used_category (test_budget.LedgerTests.test_search_budget_and_used_category) ... ok
+test_stream_sort_and_persist (test_budget.LedgerTests.test_stream_sort_and_persist) ... ok
+test_update_delete_and_atomic_failure (test_budget.LedgerTests.test_update_delete_and_atomic_failure) ... ok
+test_validations (test_budget.LedgerTests.test_validations) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.531s
+
+OK
+
+Exit code: 0
