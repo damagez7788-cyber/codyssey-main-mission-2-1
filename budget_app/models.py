@@ -19,6 +19,7 @@ def parse_tags(value:str)->list[str]:return list(dict.fromkeys(tag.strip() for t
 
 @dataclass(frozen=True)
 class Transaction:
+    """유효한 가계부 거래 한 건과 직렬화할 필드를 보관합니다."""
     id:str
     type:str
     date:str

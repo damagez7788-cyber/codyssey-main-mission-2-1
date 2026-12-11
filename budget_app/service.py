@@ -9,6 +9,7 @@ from .models import Transaction,valid_date,valid_month,positive
 from .repository import Repository,read_jsonl,atomic_write
 
 class BudgetService:
+    """거래·분류·월별 예산의 검증, 조회 및 CSV 교환 규칙을 담당합니다."""
     def __init__(self,repo:Repository):self.repo=repo
     def categories(self)->list[str]:return [r['name'] for r in read_jsonl(self.repo.categories)]
     def add_category(self,name:str)->None:

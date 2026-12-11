@@ -31,6 +31,7 @@ def atomic_write(path:Path,rows:Iterable[dict])->None:
         if os.path.exists(temp):os.unlink(temp)
 
 class Repository:
+    """거래·분류·예산 JSONL 파일의 읽기와 안전한 저장을 담당합니다."""
     def __init__(self,folder:Path):
         folder.mkdir(parents=True,exist_ok=True);self.folder=folder
         self.transactions=folder/'transactions.jsonl';self.categories=folder/'categories.jsonl';self.budgets=folder/'budgets.jsonl'
