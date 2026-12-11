@@ -5,6 +5,8 @@ Python 3.10 이상, 표준 라이브러리만 사용합니다. 이 폴더에서 
 
 ## 시작과 명령 해석
 
+[모든 명령군의 연속 실행 및 결과](evidence/cli-all-commands.md)에서 help, add, list, search, summary, budget, category, update, import, export, delete를 하나의 터미널 기록으로 확인할 수 있습니다.
+
 ```sh
 python3 -m budget_app -help
 python3 -m budget_app add
@@ -85,6 +87,6 @@ JSONL은 태그와 금액의 타입을 보존하는 주 저장 형식으로, CSV
 거래 100,000건을 가정하면 순차 검색과 요약의 읽기는 O(n), 수정·삭제의 전체 파일 재작성도 O(n)입니다. read_jsonl은 보통 한 행씩만 유지하지만 정렬이 필요한 결과·CSV 일괄 검증 과정은 대상 행을 보관할 수 있습니다. 개선 순서는 월별 파일·청크 처리 → 디스크를 이용한 외부 정렬 → SQLite로 옮기고 날짜·분류·ID에 인덱스를 두는 것입니다. 실제 병목은 데이터 분포를 고정한 뒤 조회·수정별 시간과 최대 메모리를 재서 결정합니다.
 
 - 명령별 성공 출력은 [실제 콘솔 기록](evidence/cli.txt)을 참고합니다. 종료 0은 정상(조회 결과가 비어도 포함), 1은 처리 실패, 2는 명령 문법 오류, 130은 사용자 중단입니다. 예산 미설정 또는 값이 0인 경우 예산으로 나누지 않습니다.
-- CSV 확인용 예시는 export로 만든 budget-export.csv를 사용하며 UTF-8 BOM로 내보냅니다. 파일 수정을 마친 뒤 UTF-8로 저장했는지 확인합니다. 가져오기 오류의 예는 “CSV 2행: 금액은 양의 정수여야 합니다”이며, 행 번호에서 값의 형식을 확인합니다.
+- CSV 확인용 예시는 export로 만든 budget-export.csv를 사용하며 BOM 없는 UTF-8로 내보냅니다. 파일 수정을 마친 뒤 UTF-8로 저장했는지 확인합니다. 가져오기 오류의 예는 “CSV 2행: 금액은 양의 정수여야 합니다”이며, 행 번호에서 값의 형식을 확인합니다.
 - Transaction.create/as_row는 레코드 검증·출력, Repository.stream/replace는 저장, BudgetService.search/summary는 조회·집계, add_category/remove_category는 분류 정책을 담당합니다. 사용 중인 분류는 삭제를 거부합니다. 변경 이력이 필요하면 명령 실행 내역을 별도 보관합니다.
 - 권한 오류 시 데이터 폴더 소유·쓰기 권한을 먼저 확인하고, 절대 경로나 쓰기 가능한 연습용 폴더를 지정해 다시 실행합니다. friendly_errors 동작은 test_interactive_retry_and_error_exit에서 확인합니다. 타입 점검 도구를 별도 설치한 환경에서는 python -m mypy budget_app을 실행할 수 있습니다.
