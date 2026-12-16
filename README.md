@@ -3,6 +3,34 @@
 강준권 · 코디세이 본과정 2-1.
 Python 3.10 이상, 표준 라이브러리만 사용합니다. 이 폴더에서 실행합니다.
 
+## 과제 목표와 확인 위치
+
+아래는 과제에서 연습하는 내용을 구현과 실행 기록에 연결한 설명입니다. 각 항목 끝에서 평가자에게 보여줄 자료를 바로 열 수 있습니다.
+
+### 1. 터미널 명령과 입력 검사
+
+거래 등록·목록·검색·수정·삭제를 명령으로 실행합니다. 금액은 양의 정수인지 확인하고 잘못 입력한 항목은 다시 묻습니다.
+
+**평가자에게 보여줄 곳**
+
+명령 실행 기록에서 거래 등록과 검색 결과를 차례로 보여줍니다. [콘솔 진입점](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/__main__.py) · [명령 실행 기록](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/cli-all-commands.md?plain=1#L34-L45)
+
+### 2. 파일로 저장하고 한 줄씩 읽기
+
+거래 하나를 JSONL의 한 줄에 저장합니다. 목록과 검색은 필요한 거래를 순서대로 꺼내는 제너레이터를 쓰고, 거래를 수정할 때는 임시 파일에 먼저 쓴 뒤 원본을 교체합니다.
+
+**평가자에게 보여줄 곳**
+
+저장 코드와 재실행한 뒤 거래가 남아 있는 자동 검사 기록을 보여줍니다. [저장 코드](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/repository.py) · [자동 검사](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/tests.txt)
+
+### 3. 월별 계산과 CSV 교환
+
+월 지출을 합산해 예산 사용률과 초과 여부를 표시합니다. CSV로 여러 거래를 가져올 때는 항목을 모두 검사한 뒤 반영하고, 내보내기는 선택한 기간의 거래를 새 파일에 담습니다.
+
+**평가자에게 보여줄 곳**
+
+월별 요약과 CSV 결과가 찍힌 실행 기록을 보여줍니다. [계산·업무 규칙](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/service.py) · [월별 요약](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/cli-all-commands.md?plain=1#L47-L56) · [CSV 실행 기록](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/cli-all-commands.md?plain=1#L62-L68)
+
 ## 시작과 명령 해석
 
 [모든 명령군의 연속 실행 및 결과](evidence/cli-all-commands.md)에서 help, add, list, search, summary, budget, category, update, import, export, delete를 하나의 터미널 기록으로 확인할 수 있습니다.
