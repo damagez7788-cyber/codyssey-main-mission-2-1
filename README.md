@@ -5,31 +5,82 @@ Python 3.10 이상, 표준 라이브러리만 사용합니다. 이 폴더에서 
 
 ## 과제 목표와 확인 위치
 
-아래는 과제에서 연습하는 내용을 구현과 실행 기록에 연결한 설명입니다. 각 항목 끝에서 평가자에게 보여줄 자료를 바로 열 수 있습니다.
+가계부에서 커피값 4,500원을 한 번 기록한 뒤, 다시 찾아보고 월별 합계를 계산하는 과정을 따라가면 다섯 가지 목표가 연결됩니다. 아래 예시는 가상 거래로 남긴 실행 기록입니다.
 
-### 1. 터미널 명령과 입력 검사
+### 1. 파일에 거래를 남기고 다시 찾아 쓰는 방법
 
-거래 등록·목록·검색·수정·삭제를 명령으로 실행합니다. 금액은 양의 정수인지 확인하고 잘못 입력한 항목은 다시 묻습니다.
+프로그램이 끝나면 메모리에 있던 값은 사라집니다. 저는 거래 한 건을 한 줄에 기록하는 **JSONL** 파일을 사용해 다시 실행해도 내역을 읽을 수 있게 했습니다. 거래마다 고유 번호를 붙여 같은 날 같은 금액을 썼더라도 원하는 한 건만 수정하거나 삭제할 수 있습니다.
 
-**평가자에게 보여줄 곳**
+등록·조회·수정·삭제를 묶어 **CRUD**라고 합니다. 검색은 조건에 맞는 거래를 고르고, 월별 요약은 금액을 합산합니다. 다른 프로그램과 주고받을 때는 표 형태의 CSV를 사용합니다.
 
-명령 실행 기록에서 거래 등록과 검색 결과를 차례로 보여줍니다. [콘솔 진입점](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/__main__.py) · [명령 실행 기록](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/cli-all-commands.md?plain=1#L34-L45)
+**구현 내용 및 확인 방법**
 
-### 2. 파일로 저장하고 한 줄씩 읽기
+실행 기록에서 `add`로 등록한 커피값과 `list`·`search`의 거래 번호를 비교합니다. `summary`에서 4,500원을 예산 30,000원으로 나눈 사용률이 15%인지 확인합니다. 이어 같은 번호의 수정·삭제와 CSV 가져오기·내보내기 결과를 읽습니다.
 
-거래 하나를 JSONL의 한 줄에 저장합니다. 목록과 검색은 필요한 거래를 순서대로 꺼내는 제너레이터를 쓰고, 거래를 수정할 때는 임시 파일에 먼저 쓴 뒤 원본을 교체합니다.
+**관련 소스코드**
 
-**평가자에게 보여줄 곳**
+- [거래·분류·예산 파일 · `budget_app/repository.py` 33~41줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/repository.py#L33-L41)
+- [등록·목록·검색·월별 요약 · `evidence/cli-all-commands.md` 34~56줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/cli-all-commands.md?plain=1#L34-L56)
+- [수정·CSV 교환·삭제 · `evidence/cli-all-commands.md` 58~80줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/cli-all-commands.md?plain=1#L58-L80)
+- [저장과 재조회 자동 검사 · `evidence/tests.txt` 6~15줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/tests.txt#L6-L15)
 
-저장 코드와 재실행한 뒤 거래가 남아 있는 자동 검사 기록을 보여줍니다. [저장 코드](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/repository.py) · [자동 검사](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/tests.txt)
+### 2. 입력부터 저장까지 역할을 나눈 기준
 
-### 3. 월별 계산과 CSV 교환
+한 명령에 입력 처리와 계산, 파일 쓰기를 모두 넣으면 저장 방식을 바꿀 때 화면 코드까지 손대기 쉽습니다. 그래서 관련 데이터와 동작을 묶는 **클래스**를 만들고 역할별로 파일인 **모듈**을 나눴습니다.
 
-월 지출을 합산해 예산 사용률과 초과 여부를 표시합니다. CSV로 여러 거래를 가져올 때는 항목을 모두 검사한 뒤 반영하고, 내보내기는 선택한 기간의 거래를 새 파일에 담습니다.
+터미널과 대화하는 CLI는 명령과 입력을 받습니다. 모델인 `Transaction`은 거래 한 건의 형식과 값이 올바른지 검사합니다. 서비스인 `BudgetService`는 등록된 분류인지 확인하고 합계를 계산합니다. 저장소인 `Repository`는 실제 파일을 읽고 씁니다.
 
-**평가자에게 보여줄 곳**
+**구현 내용 및 확인 방법**
 
-월별 요약과 CSV 결과가 찍힌 실행 기록을 보여줍니다. [계산·업무 규칙](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/service.py) · [월별 요약](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/cli-all-commands.md?plain=1#L47-L56) · [CSV 실행 기록](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/cli-all-commands.md?plain=1#L62-L68)
+거래 한 건을 추가할 때 CLI가 입력을 받는 곳부터 서비스의 `add`, 모델의 `create`, 저장소의 `insert_many`까지 따라갑니다. 금액 규칙을 바꾸려면 모델을, 파일 기록 방식을 바꾸려면 저장소를 먼저 확인합니다.
+
+**관련 소스코드**
+
+- [명령 입력 · `budget_app/__main__.py` 48~61줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/__main__.py#L48-L61)
+- [거래의 형식 · `budget_app/models.py` 20~36줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/models.py#L20-L36)
+- [거래 생성·등록 · `budget_app/service.py` 25~30줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/service.py#L25-L30)
+- [파일에 기록 · `budget_app/repository.py` 49~60줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/repository.py#L49-L60)
+
+### 3. 큰 파일을 한 줄씩 읽는 제너레이터
+
+**제너레이터**는 값을 하나 건넨 뒤 다음 요청이 올 때까지 잠시 멈추는 함수입니다. `yield`가 그 지점입니다. 거래를 한꺼번에 목록에 담지 않고 한 줄씩 읽어 조건을 검사하면 파일이 커져도 조회할 때 전체 거래를 메모리에 올릴 필요가 없습니다.
+
+**구현 내용 및 확인 방법**
+
+`read_jsonl`에서 한 줄을 읽고 `yield row`로 건네는 곳을 찾습니다. 검색은 조건을 통과한 거래만 다시 건넵니다. 목록에서 `--limit 20`을 지정하면 `islice`가 최대 20건까지만 꺼냅니다. 반면 월 전체 합계는 해당 내역을 끝까지 확인해야 합니다.
+
+**관련 소스코드**
+
+- [한 줄씩 읽기 · `budget_app/repository.py` 10~17줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/repository.py#L10-L17)
+- [조건에 맞는 거래 전달 · `budget_app/service.py` 31~45줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/service.py#L31-L45)
+- [목록 개수 제한 · `budget_app/__main__.py` 63~66줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/__main__.py#L63-L66)
+
+### 4. 여러 명령의 오류 처리를 한 곳에 모은 이유
+
+**데코레이터**는 원래 함수 앞뒤에 공통 동작을 붙이는 방법입니다. 로그 기록이나 시간 측정에도 쓸 수 있습니다. 이 가계부에서는 여러 명령에 반복되는 예외 처리와 종료 코드 안내를 `@friendly_errors` 한 곳에 모았습니다.
+
+**구현 내용 및 확인 방법**
+
+`list --limit 0`처럼 표시 개수를 잘못 주면 목록 처리 부분에서 오류를 알립니다. 이를 감싼 함수가 오류와 해결 힌트를 출력하고 종료 코드 1을 돌려줍니다. 사용자가 입력을 중단한 경우는 130으로 구별합니다.
+
+**관련 소스코드**
+
+- [예외별 안내와 종료 코드 · `budget_app/__main__.py` 11~18줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/__main__.py#L11-L18)
+- [메인 함수에 적용 · `budget_app/__main__.py` 48~49줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/__main__.py#L48-L49)
+- [잘못된 개수 검사 · `budget_app/__main__.py` 63줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/__main__.py#L63)
+
+### 5. 타입 힌트로 함수의 입력과 결과를 읽는 방법
+
+**타입 힌트**는 어떤 종류의 값을 받아 무엇을 돌려주는지 적어 두는 표시입니다. `positive(value: str | int) -> int`는 문자열이나 정수를 받아 정수를 돌려준다는 뜻입니다. 이 표시를 보면 입력을 받는 쪽과 합계를 계산하는 쪽이 어떤 값을 주고받는지 알 수 있습니다.
+
+**구현 내용 및 확인 방법**
+
+문자열 `"4500"`을 넣었을 때 정수로 바꾸는 줄과 `0`을 거절하는 줄을 비교합니다. 타입 힌트만으로 잘못된 금액이 차단되지는 않습니다. 실제 검사는 정수 형식과 양수 여부를 확인하는 코드가 담당합니다.
+
+**관련 소스코드**
+
+- [금액의 타입과 실제 검사 · `budget_app/models.py` 13~17줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/models.py#L13-L17)
+- [거래를 하나씩 반환하는 타입 · `budget_app/repository.py` 41~48줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/repository.py#L41-L48)
 
 ## 시작과 명령 해석
 
