@@ -5,82 +5,152 @@ Python 3.10 이상, 표준 라이브러리만 사용합니다. 이 폴더에서 
 
 ## 과제 목표와 확인 위치
 
-가계부에서 커피값 4,500원을 한 번 기록한 뒤, 다시 찾아보고 월별 합계를 계산하는 과정을 따라가면 다섯 가지 목표가 연결됩니다. 아래 예시는 가상 거래로 남긴 실행 기록입니다.
+커피 한 잔에 쓴 **4,500원**을 가계부에 적고 다시 찾아보는 과정으로 다섯 가지 목표를 설명합니다. 인용문은 코디세이의 과제 목표이고, 실행 기록에 나온 거래는 실습용입니다.
 
-### 1. 파일에 거래를 남기고 다시 찾아 쓰는 방법
+### 1. 파일 기반 저장과 CRUD · 검색 · 요약 · 입출력
 
-프로그램이 끝나면 메모리에 있던 값은 사라집니다. 저는 거래 한 건을 한 줄에 기록하는 **JSONL** 파일을 사용해 다시 실행해도 내역을 읽을 수 있게 했습니다. 거래마다 고유 번호를 붙여 같은 날 같은 금액을 썼더라도 원하는 한 건만 수정하거나 삭제할 수 있습니다.
+> 파일 기반 저장(JSONL/CSV)으로 데이터를 영구 저장하고, CRUD/검색/요약/입출력을 구현할 수 있다.
 
-등록·조회·수정·삭제를 묶어 **CRUD**라고 합니다. 검색은 조건에 맞는 거래를 고르고, 월별 요약은 금액을 합산합니다. 다른 프로그램과 주고받을 때는 표 형태의 CSV를 사용합니다.
+**가계부를 닫아도 기록이 남는 이유**
 
-**구현 내용 및 확인 방법**
+프로그램이 실행되는 동안만 기억한 내용은 프로그램을 끄면 사라집니다. 그래서 거래를 등록할 때 컴퓨터에 파일로 남기고, 다음에 실행하면 그 파일을 다시 읽습니다. 이렇게 프로그램을 종료한 뒤에도 기록을 보관하는 것을 **영구 저장**이라고 합니다.
 
-실행 기록에서 `add`로 등록한 커피값과 `list`·`search`의 거래 번호를 비교합니다. `summary`에서 4,500원을 예산 30,000원으로 나눈 사용률이 15%인지 확인합니다. 이어 같은 번호의 수정·삭제와 CSV 가져오기·내보내기 결과를 읽습니다.
+- **JSONL**은 거래 한 건을 한 줄에 적는 파일 형식입니다. 가계부는 거래를 `transactions.jsonl`에 저장합니다. 거래마다 고유 번호(`id`)를 붙여 같은 날 같은 가격의 커피를 두 번 사도 한 건만 골라 고칠 수 있습니다.
+- **CSV**는 날짜, 분류, 금액 같은 항목을 쉼표로 구분하는 파일 형식입니다. 엑셀에서도 표로 열 수 있어 다른 프로그램과 기록을 주고받을 때 사용합니다. 파일에서 가계부로 가져오면 **입력**, 가계부에서 파일로 내보내면 **출력**입니다.
 
-**관련 소스코드**
+**실행 기록 따라가기**
 
-- [거래·분류·예산 파일 · `budget_app/repository.py` 33~41줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/repository.py#L33-L41)
+등록(Create), 조회(Read), 수정(Update), 삭제(Delete)의 첫 글자를 모으면 **CRUD**입니다. 아래는 실제로 명령을 실행한 순서입니다.
+
+| 하는 일 | 명령 | 실행 기록에서 확인할 내용 |
+|---|---|---|
+| 등록하고 조회하기 | `add` → `list` | 저장할 때 발급한 번호가 커피값 4,500원 옆에 다시 나옵니다. |
+| 검색하기 | `search` | 12월 지출 중 분류가 coffee이고 메모에 ‘커피’가 들어가며 ‘학습’ 태그가 붙은 거래를 찾습니다. |
+| 예산을 정하고 요약하기 | `budget set` → `summary` | 4,500원 ÷ 30,000원 × 100 = **15%**입니다. |
+| 수정하기 | `update` | 앞에서 받은 거래 번호로 금액을 5,000원으로 고칩니다. |
+| 가져오고 내보내기 | `import` → `export` | CSV에서 수입 1건을 가져와 기존 지출과 함께 12월 거래 2건을 새 파일로 내보냅니다. |
+| 삭제하고 다시 조회하기 | `delete` → `list` | 커피 거래를 지운 뒤에는 가져온 수입 20,000원만 남습니다. |
+
+**구현 내용 및 확인 위치**
+
 - [등록·목록·검색·월별 요약 · `evidence/cli-all-commands.md` 34~56줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/cli-all-commands.md?plain=1#L34-L56)
 - [수정·CSV 교환·삭제 · `evidence/cli-all-commands.md` 58~80줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/cli-all-commands.md?plain=1#L58-L80)
+- [거래·분류·예산 파일 · `budget_app/repository.py` 33~41줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/repository.py#L33-L41)
 - [저장과 재조회 자동 검사 · `evidence/tests.txt` 6~15줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/tests.txt#L6-L15)
 
-### 2. 입력부터 저장까지 역할을 나눈 기준
+### 2. 클래스와 모듈로 나눈 네 가지 역할
 
-한 명령에 입력 처리와 계산, 파일 쓰기를 모두 넣으면 저장 방식을 바꿀 때 화면 코드까지 손대기 쉽습니다. 그래서 관련 데이터와 동작을 묶는 **클래스**를 만들고 역할별로 파일인 **모듈**을 나눴습니다.
+> 콘솔 프로그램을 클래스/모듈로 구조화하고, 각 계층(모델/저장소/서비스/CLI)의 책임을 설명할 수 있다.
 
-터미널과 대화하는 CLI는 명령과 입력을 받습니다. 모델인 `Transaction`은 거래 한 건의 형식과 값이 올바른지 검사합니다. 서비스인 `BudgetService`는 등록된 분류인지 확인하고 합계를 계산합니다. 저장소인 `Repository`는 실제 파일을 읽고 씁니다.
+**커피값을 입력하면 누가 어떤 일을 하는지**
 
-**구현 내용 및 확인 방법**
+콘솔은 키보드로 명령을 입력하고 글자로 결과를 보는 화면입니다. 이 화면에서 가계부와 대화하는 방식을 **CLI**라고 합니다. 프로그램 안에서는 관련된 정보와 동작을 한데 묶은 설계도를 **클래스**, 역할별로 나눈 파이썬 파일을 **모듈**이라고 합니다.
 
-거래 한 건을 추가할 때 CLI가 입력을 받는 곳부터 서비스의 `add`, 모델의 `create`, 저장소의 `insert_many`까지 따라갑니다. 금액 규칙을 바꾸려면 모델을, 파일 기록 방식을 바꾸려면 저장소를 먼저 확인합니다.
+예를 들어 거래를 나타내는 설계도는 `Transaction`이고, 이 설계도로 만든 거래 한 건이 ‘12월 10일 커피값 4,500원’입니다. 거래를 추가할 때는 다음 네 역할이 협력합니다. 각 역할을 맡는 부분을 **계층**이라고 부릅니다.
 
-**관련 소스코드**
+1. **CLI · 접수** — `__main__.py`가 날짜, 수입 또는 지출, 분류, 금액 등을 묻습니다. 입력을 마치면 서비스에 등록을 요청합니다.
+2. **서비스 · 업무 처리** — `service.py`의 `BudgetService`가 모델에 거래 생성을 요청합니다. 완성된 거래의 분류가 가계부에 등록돼 있는지 확인하고 저장소에 넘깁니다. 월별 합계도 서비스가 계산합니다.
+3. **모델 · 거래 한 건의 규칙** — `models.py`의 `Transaction`은 서비스가 거래 생성을 요청할 때 날짜가 올바른지, 금액이 0보다 큰 정수인지 등을 확인합니다.
+4. **저장소 · 파일 보관** — `repository.py`의 `Repository`가 거래를 파일에 기록하고, 조회할 때 다시 읽어 줍니다.
+
+이렇게 나눠 두면 금액을 검사하는 규칙을 바꿀 때는 모델부터, 거래를 파일에 쓰는 방법을 바꿀 때는 저장소부터 살펴볼 수 있습니다.
+
+**구현 내용 및 확인 위치**
 
 - [명령 입력 · `budget_app/__main__.py` 48~61줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/__main__.py#L48-L61)
-- [거래의 형식 · `budget_app/models.py` 20~36줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/models.py#L20-L36)
 - [거래 생성·등록 · `budget_app/service.py` 25~30줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/service.py#L25-L30)
+- [거래의 형식 · `budget_app/models.py` 20~36줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/models.py#L20-L36)
 - [파일에 기록 · `budget_app/repository.py` 49~60줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/repository.py#L49-L60)
+- [실행 기록 · 입력을 마치고 받은 거래 번호와 조회 결과 비교](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/cli-all-commands.md?plain=1#L34-L41)
 
-### 3. 큰 파일을 한 줄씩 읽는 제너레이터
+### 3. yield 기반 제너레이터와 대용량 파일 스트리밍
 
-**제너레이터**는 값을 하나 건넨 뒤 다음 요청이 올 때까지 잠시 멈추는 함수입니다. `yield`가 그 지점입니다. 거래를 한꺼번에 목록에 담지 않고 한 줄씩 읽어 조건을 검사하면 파일이 커져도 조회할 때 전체 거래를 메모리에 올릴 필요가 없습니다.
+> `yield` 기반 제너레이터로 대용량 파일도 스트리밍 처리하는 이유와 동작 방식을 설명할 수 있다.
 
-**구현 내용 및 확인 방법**
+**거래가 100만 건이어도 최근 20건만 보고 싶을 때**
 
-`read_jsonl`에서 한 줄을 읽고 `yield row`로 건네는 곳을 찾습니다. 검색은 조건을 통과한 거래만 다시 건넵니다. 목록에서 `--limit 20`을 지정하면 `islice`가 최대 20건까지만 꺼냅니다. 반면 월 전체 합계는 해당 내역을 끝까지 확인해야 합니다.
+두꺼운 장부를 한 줄씩 읽다가 필요한 만큼 읽었을 때 멈추는 방식을 생각하면 됩니다. 파일을 읽으면서 조금씩 처리하는 방식을 **스트리밍**이라고 합니다. 컴퓨터의 임시 작업 공간인 메모리에 거래 100만 건을 한꺼번에 담을 필요가 없어집니다.
 
-**관련 소스코드**
+파이썬에서 **제너레이터**는 결과를 하나 건네고 잠시 멈췄다가, 다음 요청이 오면 멈춘 자리에서 이어서 일하는 함수입니다. 코드에서 값을 건네고 멈추는 지점이 `yield`입니다.
+
+1. `read_jsonl`이 파일에서 한 줄을 읽어 거래 정보로 바꾼 뒤 `yield row`로 건넵니다.
+2. 검색 기능은 날짜나 분류 같은 조건을 확인하고, 맞는 거래만 `yield item`으로 건넵니다.
+3. `list --limit 20`에서 `--limit 20`은 최대 20건을 뜻합니다. 최신순으로 저장된 거래에서 20건을 받으면 다음 거래를 요청하지 않습니다.
+
+실행 기록에서는 이때 거래가 1건뿐이어서 커피값 한 줄만 나옵니다. **월별 합계**를 구할 때는 빠뜨린 금액이 없도록 끝까지 읽습니다. 이때도 한 건씩 금액을 더할 수 있습니다.
+
+**구현 내용 및 확인 위치**
 
 - [한 줄씩 읽기 · `budget_app/repository.py` 10~17줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/repository.py#L10-L17)
 - [조건에 맞는 거래 전달 · `budget_app/service.py` 31~45줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/service.py#L31-L45)
 - [목록 개수 제한 · `budget_app/__main__.py` 63~66줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/__main__.py#L63-L66)
+- [실행 기록 · 조회 상한 20건과 실제 출력 1건 비교](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/cli-all-commands.md?plain=1#L39-L41)
 
-### 4. 여러 명령의 오류 처리를 한 곳에 모은 이유
+### 4. 데코레이터로 공통 관심사 분리하기
 
-**데코레이터**는 원래 함수 앞뒤에 공통 동작을 붙이는 방법입니다. 로그 기록이나 시간 측정에도 쓸 수 있습니다. 이 가계부에서는 여러 명령에 반복되는 예외 처리와 종료 코드 안내를 `@friendly_errors` 한 곳에 모았습니다.
+> 데코레이터로 공통 관심사(로그/예외/시간 측정) 를 분리한 구조와 이유를 설명할 수 있다.
 
-**구현 내용 및 확인 방법**
+**여러 명령에서 같은 안내 방식을 쓰는 이유**
 
-`list --limit 0`처럼 표시 개수를 잘못 주면 목록 처리 부분에서 오류를 알립니다. 이를 감싼 함수가 오류와 해결 힌트를 출력하고 종료 코드 1을 돌려줍니다. 사용자가 입력을 중단한 경우는 130으로 구별합니다.
+가계부에서 등록과 조회는 서로 다른 일을 하지만, 둘 다 문제가 생기면 사용자에게 원인과 해결 방법을 알려 줘야 합니다. 이렇게 여러 기능에 걸쳐 반복해서 필요한 일을 **공통 관심사**라고 합니다.
 
-**관련 소스코드**
+- **로그**는 어떤 명령을 실행했는지 기록하는 일입니다.
+- **예외 처리**는 잘못된 값이나 파일 오류처럼 정상적으로 진행하기 어려운 상황에 대응하는 일입니다.
+- **시간 측정**은 명령을 시작하고 마칠 때의 시각 차이로 걸린 시간을 구하는 일입니다.
 
-- [예외별 안내와 종료 코드 · `budget_app/__main__.py` 11~18줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/__main__.py#L11-L18)
+**데코레이터**는 어떤 일을 하는 함수에 공통 동작을 덧붙이는 방법입니다. 이 가계부에서는 세 가지 중 **예외 처리**에 사용했습니다. 로그와 시간 측정은 같은 방식으로 확장할 수 있는 예입니다.
+
+각 명령은 잘못된 조건을 발견하면 이유를 알립니다. 명령을 실행하는 `main` 함수 위에 붙인 `@friendly_errors`가 그 오류를 받아 원인과 힌트를 출력합니다. 안내 문구를 바꿀 때 이 한 곳을 고치면 됩니다.
+
+**직접 확인하는 예시**
+
+프로젝트 폴더에서 다음 명령을 실행하면 목록을 0건만 보여 달라고 요청하게 됩니다. 오류 안내를 확인하기 위해 일부러 잘못된 값을 넣은 예입니다.
+
+```bash
+python3 -m budget_app list --limit 0
+```
+
+```text
+오류: limit은 1 이상이어야 합니다.
+힌트: -help로 형식을 보고 저장 경로·권한·입력 파일을 확인해주세요.
+```
+
+여기서는 `0`을 `20`으로 바꾸면 됩니다. 프로그램이 끝날 때 돌려주는 숫자를 **종료 코드**라고 합니다. 정상 완료는 `0`, 위 오류는 `1`, 사용자가 입력을 취소한 경우는 `130`입니다.
+
+**구현 내용 및 확인 위치**
+
 - [메인 함수에 적용 · `budget_app/__main__.py` 48~49줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/__main__.py#L48-L49)
 - [잘못된 개수 검사 · `budget_app/__main__.py` 63줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/__main__.py#L63)
+- [예외별 안내와 종료 코드 · `budget_app/__main__.py` 11~18줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/__main__.py#L11-L18)
+- [자동 검사 기록 · 입력 재시도와 오류 종료 검사 결과](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/tests.txt#L4)
 
-### 5. 타입 힌트로 함수의 입력과 결과를 읽는 방법
+### 5. 타입 힌트로 입출력 계약을 명확하게 표현하기
 
-**타입 힌트**는 어떤 종류의 값을 받아 무엇을 돌려주는지 적어 두는 표시입니다. `positive(value: str | int) -> int`는 문자열이나 정수를 받아 정수를 돌려준다는 뜻입니다. 이 표시를 보면 입력을 받는 쪽과 합계를 계산하는 쪽이 어떤 값을 주고받는지 알 수 있습니다.
+> 타입 힌트를 통해 입출력 계약을 명확히 했을 때 얻는 이점을 실제 코드 예로 설명할 수 있다.
 
-**구현 내용 및 확인 방법**
+**키보드로 입력한 ‘4500’을 계산에 쓰기까지**
 
-문자열 `"4500"`을 넣었을 때 정수로 바꾸는 줄과 `0`을 거절하는 줄을 비교합니다. 타입 힌트만으로 잘못된 금액이 차단되지는 않습니다. 실제 검사는 정수 형식과 양수 여부를 확인하는 코드가 담당합니다.
+함수는 값을 받아 정해진 일을 하고 결과를 돌려주는 코드입니다. 함수가 어떤 값을 받고 어떤 결과를 돌려줄지 정한 약속을 **입출력 계약**이라고 합니다. 이 약속에서 값의 종류를 코드에 표시한 것이 **타입 힌트**입니다.
 
-**관련 소스코드**
+가계부의 금액 검사 함수는 다음과 같이 시작합니다.
+
+```python
+def positive(value:str|int)->int:
+```
+
+- `value`는 검사할 금액입니다. `str`은 글자, `int`는 소수점이 없는 정수입니다.
+- `str|int`의 세로줄은 ‘또는’이라는 뜻입니다. 입력으로 글자 `"4500"` 또는 정수 `4500`을 받을 수 있습니다.
+- `-> int`는 검사를 통과하면 정수를 돌려준다는 뜻입니다.
+
+예를 들어 `positive("4500")`은 숫자 `4500`을 돌려줍니다. 여기에 다른 지출 500원을 더하면 `positive("4500") + 500`의 결과는 **5000**입니다. 합계를 계산하는 사람은 함수 내부를 일일이 읽지 않아도 결과를 숫자로 바로 더할 수 있음을 알 수 있습니다.
+
+**타입 힌트와 실제 검사는 역할이 다릅니다.** 숫자 0도 정수이지만 가계부 금액으로는 허용하지 않습니다. 함수 안에서 `int(value)`로 글자를 숫자로 바꾸고, `result <= 0`이면 ‘금액은 0보다 커야 합니다.’라는 오류를 냅니다. 이 검사가 있어야 잘못된 금액의 저장을 막을 수 있습니다.
+
+**구현 내용 및 확인 위치**
 
 - [금액의 타입과 실제 검사 · `budget_app/models.py` 13~17줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/models.py#L13-L17)
 - [거래를 하나씩 반환하는 타입 · `budget_app/repository.py` 41~48줄](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/budget_app/repository.py#L41-L48)
+- [자동 검사 기록 · 잘못된 입력값 검사 결과](https://github.com/damagez7788-cyber/codyssey-main-mission-2-1/blob/main/evidence/tests.txt#L8)
 
 ## 시작과 명령 해석
 
